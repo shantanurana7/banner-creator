@@ -9,15 +9,18 @@ import EcommsImageCropModal from './EcommsImageCropModal';
 const EcommsEditorView = ({ imageDataUrl, editorState, onEditorStateChange, onBack }) => {
   const [logoImg, setLogoImg] = useState(null);
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
-  const [croppedImageUrl, setCroppedImageUrl] = useState(imageDataUrl);
 
-  // Always merge with defaults so partial state objects (e.g. only textElements)
-  // never leave motifState / swooshState undefined.
+  // Always merge with defaults so partial state objects never leave fields undefined.
+  // croppedImageUrl defaults to imageDataUrl (the original) until the user crops.
   const state = useMemo(() => ({
     ...DEFAULT_EDITOR_STATE,
     textElements: createDefaultTextElements(),
+    croppedImageUrl: imageDataUrl, // default: use original
     ...(editorState || {}),
-  }), [editorState]);
+  }), [editorState, imageDataUrl]);
+
+  // Convenience alias
+  const croppedImageUrl = state.croppedImageUrl || imageDataUrl;
 
   const updateState = useCallback((updates) => {
     onEditorStateChange(prev => ({ ...(prev || state), ...updates }));
@@ -187,7 +190,7 @@ const EcommsEditorView = ({ imageDataUrl, editorState, onEditorStateChange, onBa
       <EcommsImageCropModal
         isOpen={isCropModalOpen}
         imageUrl={imageDataUrl}
-        onSave={setCroppedImageUrl}
+        onSave={(url) => updateState({ croppedImageUrl: url })}
         onClose={() => setIsCropModalOpen(false)}
       />
     </div>
