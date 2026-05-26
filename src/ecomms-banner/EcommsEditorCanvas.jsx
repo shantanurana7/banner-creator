@@ -50,7 +50,12 @@ const EcommsEditorCanvas = ({
     if (!imageDataUrl) return;
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => { imageRef.current = img; drawAll(); };
+    img.onload = () => {
+      imageRef.current = img;
+      drawAll();
+      // Re-draw once custom fonts are confirmed loaded so font styles apply correctly
+      document.fonts.ready.then(() => drawAll());
+    };
     img.src = imageDataUrl;
   }, [imageDataUrl, drawAll]);
 
@@ -172,7 +177,7 @@ const EcommsEditorCanvas = ({
       <div style={{ width: '100%', position: 'relative', aspectRatio: `${ECOMMS_CONFIG.width} / ${ECOMMS_CONFIG.height}` }}>
         <canvas
           ref={canvasRef}
-          style={{ width: '100%', height: '100%', borderRadius: 12, display: 'block', boxShadow: '0 8px 40px rgba(0,0,0,0.5)', background: '#0f172a' }}
+          style={{ width: '100%', height: '100%', display: 'block', boxShadow: '0 8px 40px rgba(0,0,0,0.5)', background: '#0f172a' }}
         />
       </div>
     </div>

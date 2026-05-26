@@ -11,10 +11,13 @@ const EcommsEditorView = ({ imageDataUrl, editorState, onEditorStateChange, onBa
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
   const [croppedImageUrl, setCroppedImageUrl] = useState(imageDataUrl);
 
-  const state = useMemo(() => editorState || {
+  // Always merge with defaults so partial state objects (e.g. only textElements)
+  // never leave motifState / swooshState undefined.
+  const state = useMemo(() => ({
     ...DEFAULT_EDITOR_STATE,
     textElements: createDefaultTextElements(),
-  }, [editorState]);
+    ...(editorState || {}),
+  }), [editorState]);
 
   const updateState = useCallback((updates) => {
     onEditorStateChange(prev => ({ ...(prev || state), ...updates }));

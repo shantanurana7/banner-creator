@@ -12,7 +12,7 @@ export const ECOMMS_CONFIG = {
   fontColors: ['#FFFFFF', '#ACEAFF'],
   textSettings: {
     title: { size: 48, minSize: 24, maxSize: 80, wrapWidthFraction: 0.80 },
-    subtitle: { size: 24, minSize: 12, maxSize: 40, wrapWidthFraction: 0.80 },
+    subtitle: { size: 16, minSize: 10, maxSize: 40, wrapWidthFraction: 0.80 },
   },
   logo: {
     paths: {
@@ -21,6 +21,7 @@ export const ECOMMS_CONFIG = {
     },
     defaultColor: 'white',
     width: 80,
+    estimatedHeight: 22, // approx height for layout calculations
     x: 30,
     y: 30,
   },
@@ -67,22 +68,30 @@ export const MOTIF_GRADIENTS = {
 
 export const createDefaultTextElements = () => {
   const ts = ECOMMS_CONFIG.textSettings;
-  const anchorX = ECOMMS_CONFIG.logo.x;
-  const centerY = ECOMMS_CONFIG.height / 2;
-  const titleWrap = Math.min(ECOMMS_CONFIG.width * ts.title.wrapWidthFraction, 900);
-  const subWrap = Math.min(ECOMMS_CONFIG.width * ts.subtitle.wrapWidthFraction, 900);
+  const { x: logoX, y: logoY, estimatedHeight: logoH } = ECOMMS_CONFIG.logo;
+  const anchorX = logoX;
+  const maxWrap = ECOMMS_CONFIG.width - anchorX - 20;
+
+  // Title: baseline = logo bottom + one logo-height gap + font ascent
+  const titleY = logoY + logoH + logoH + ts.title.size * 0.8;
+  // Subtitle: baseline = title baseline + title descender + one logo-height gap + subtitle ascent
+  const titleBottom = titleY + ts.title.size * 0.25;
+  const subtitleY = titleBottom + logoH + ts.subtitle.size * 0.8;
+
+  const titleWrap = Math.min(ECOMMS_CONFIG.width * ts.title.wrapWidthFraction, maxWrap);
+  const subWrap   = Math.min(ECOMMS_CONFIG.width * ts.subtitle.wrapWidthFraction, maxWrap);
 
   return [
     {
       id: 'title1', text: 'Title 1',
-      x: anchorX, y: centerY - ts.title.size * 0.6,
+      x: anchorX, y: titleY,
       size: ts.title.size, minSize: ts.title.minSize, maxSize: ts.title.maxSize,
       color: '#FFFFFF', isTitle: true, maxLength: 60, font: ECOMMS_CONFIG.fonts.title,
       isBold: true, wrapWidth: titleWrap, textAlign: 'left',
     },
     {
       id: 'subtitle1', text: 'Subtitle 1',
-      x: anchorX, y: centerY + ts.subtitle.size * 0.8,
+      x: anchorX, y: subtitleY,
       size: ts.subtitle.size, minSize: ts.subtitle.minSize, maxSize: ts.subtitle.maxSize,
       color: '#FFFFFF', isTitle: false, maxLength: 90, font: ECOMMS_CONFIG.fonts.subtitle,
       isBold: false, wrapWidth: subWrap, textAlign: 'left',
