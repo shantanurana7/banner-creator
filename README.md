@@ -1,7 +1,7 @@
-# Ecomm Banner Creator — Integration Guide
+# Ecomm Banner Creator — Vue 3 Integration Guide
 
-> **Branch:** `ecomm-banner-button`
-> This branch contains a **self-contained, portable Ecomm Banner Creator** tool that can be dropped into any React project. The core feature lives entirely inside `src/ecomms-banner/` and exposes a single component — `<EcommsBannerModal>` — triggered by a button in your app's nav or UI.
+> **Branch:** `ecomm-banner-vue`
+> This branch contains a **self-contained, portable Ecomm Banner Creator** tool that can be dropped into any Vue 3 project (built with the Composition API). The core feature lives entirely inside `src/ecomms-banner/` and exposes a single component — `<EcommsBannerModal>` — triggered by a button in your app's nav or UI.
 
 ---
 
@@ -11,7 +11,7 @@
 - Apply a draggable & resizable **Window Motif** gradient overlay
 - Add a **Swoosh** effect from the motif edge
 - Place and drag **Title & Subtitle** text elements with branded fonts
-- **Crop / zoom / rotate / flip** the source image
+- **Crop / zoom / rotate / flip** the source image (powered by `vue-advanced-cropper`)
 - Toggle **White / Blue KPMG logo**, grid overlay, draft stamp, and image-only mode
 - **Download** the final banner as a PNG
 - Work is **auto-saved to browser localStorage** — reopening the tool restores the last session
@@ -26,17 +26,17 @@ src/
 └── ecomms-banner/              ← copy this entire folder into your project
     ├── index.js                ← public API (import from here)
     ├── constants.js            ← canvas dimensions, font config, defaults
-    ├── canvasHelpers.js        ← all canvas draw functions
-    ├── EcommsBannerModal.jsx   ← top-level modal (the drop-in component)
-    ├── EcommsEditorView.jsx    ← full editor layout (canvas + side panel)
-    ├── EcommsEditorCanvas.jsx  ← interactive canvas with drag/resize
-    ├── EcommsMotifPanel.jsx    ← window motif + swoosh controls
-    ├── EcommsTextPanel.jsx     ← title/subtitle text controls
-    ├── EcommsImageCropModal.jsx← crop/flip/rotate modal
-    └── EcommsUploadStep.jsx    ← image upload / drag-drop screen
+    ├── canvasHelpers.js        ← pure JS canvas drawing functions
+    ├── EcommsBannerModal.vue   ← top-level modal (the drop-in component)
+    ├── EcommsEditorView.vue    ← full editor layout (canvas + side panel)
+    ├── EcommsEditorCanvas.vue  ← interactive canvas with drag/resize
+    ├── EcommsMotifPanel.vue    ← window motif + swoosh controls
+    ├── EcommsTextPanel.vue     ← title/subtitle text controls
+    ├── EcommsImageCropModal.vue← crop/flip/rotate modal
+    └── EcommsUploadStep.vue    ← image upload / drag-drop screen
 
 public/
-└── assets/                    ← copy these logo + font files into your project
+└── assets/                     ← copy these logo + font files into your project
     ├── KPMG_white_logo.svg
     ├── KPMG_blue_logo.svg
     ├── CondeSans-Bold.otf
@@ -50,13 +50,13 @@ public/
 
 ### Step 1 — Install the required npm package
 
-The tool uses `react-advanced-cropper` for the image crop modal. Run this in your target project:
+The tool uses `vue-advanced-cropper` for the image crop modal. Run this in your target project:
 
 ```bash
-npm install react-advanced-cropper
+npm install vue-advanced-cropper
 ```
 
-> **React version requirement:** React 17 or 18 (hooks required).
+> **Vue version requirement:** Vue 3 (Composition API / `<script setup>` used).
 
 ---
 
@@ -82,77 +82,69 @@ public/assets/UniversLTStd-Bold.otf
 
 ### Step 3 — Register the custom fonts
 
-Add the `@font-face` declarations to your project's main entry point (e.g. `index.js` or `main.jsx`) **before** rendering the React root:
+Add the `@font-face` declarations to your project's global CSS file (e.g. `style.css`, `main.css`, or `App.vue` global style):
 
-```js
-// src/index.js (or main.jsx)
-const fontStyles = document.createElement('style');
-fontStyles.textContent = `
-  @font-face {
-    font-family: 'CondeSansBold';
-    src: url('/assets/CondeSans-Bold.otf') format('opentype');
-    font-weight: bold;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'UniversLTStd';
-    src: url('/assets/UniversLTStd.otf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'UniversLTStdBold';
-    src: url('/assets/UniversLTStd-Bold.otf') format('opentype');
-    font-weight: bold;
-    font-style: normal;
-    font-display: swap;
-  }
-`;
-document.head.appendChild(fontStyles);
+```css
+@font-face {
+  font-family: 'CondeSansBold';
+  src: url('/assets/CondeSans-Bold.otf') format('opentype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'UniversLTStd';
+  src: url('/assets/UniversLTStd.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'UniversLTStdBold';
+  src: url('/assets/UniversLTStd-Bold.otf') format('opentype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
 ```
-
-> If your project already uses a global CSS file, you can add the `@font-face` rules there instead and skip the JS injection.
 
 ---
 
 ### Step 4 — Add the modal to your component
 
-Import `EcommsBannerModal` and wire it to a button. Here is the minimal integration:
+Import `EcommsBannerModal` and wire it to a reactive boolean. Here is the minimal integration using Vue 3 `<script setup>`:
 
-```jsx
-// In any component (e.g. App.jsx, Navbar.jsx, Header.jsx, etc.)
-import { useState } from 'react';
+```vue
+<script setup>
+import { ref } from 'vue';
 import { EcommsBannerModal } from './ecomms-banner'; // adjust path as needed
 
-function MyComponent() {
-  const [showBanner, setShowBanner] = useState(false);
+const showBanner = ref(false);
+</script>
 
-  return (
-    <>
-      {/* Trigger button — place anywhere in your UI */}
-      <button onClick={() => setShowBanner(true)}>
-        Ecomm Banner
-      </button>
+<template>
+  <div>
+    <!-- Trigger button — place anywhere in your UI -->
+    <button @click="showBanner = true">
+      Ecomm Banner
+    </button>
 
-      {/* Modal — renders as a full-screen overlay, portal-style */}
-      <EcommsBannerModal
-        isOpen={showBanner}
-        onClose={() => setShowBanner(false)}
-      />
-    </>
-  );
-}
+    <!-- Modal — renders as a full-screen overlay -->
+    <EcommsBannerModal
+      :is-open="showBanner"
+      @close="showBanner = false"
+    />
+  </div>
+</template>
 ```
 
-That's it. The modal is self-contained — no additional providers, contexts, or stores required.
+That's it. The modal is self-contained — no additional providers or global stores required.
 
 ---
 
 ### Step 5 — (Optional) Adjust configuration
 
-All dimensions, font names, logo paths, and default values are in one place:
+All dimensions, font names, logo paths, and default values are centralized in one place:
 
 ```
 src/ecomms-banner/constants.js
@@ -165,11 +157,8 @@ Key values you may want to change:
 | Canvas size | `ECOMMS_CONFIG.width / height` | `600 × 250` |
 | Logo path (white) | `ECOMMS_CONFIG.logo.paths.white` | `/assets/KPMG_white_logo.svg` |
 | Logo path (blue) | `ECOMMS_CONFIG.logo.paths.blue` | `/assets/KPMG_blue_logo.svg` |
-| Logo size & position | `ECOMMS_CONFIG.logo.width / x / y` | `80px, x=30, y=30` |
 | Title font | `ECOMMS_CONFIG.fonts.title` | `CondeSansBold` |
 | Subtitle font | `ECOMMS_CONFIG.fonts.subtitle` | `UniversLTStd` |
-| Default title size | `ECOMMS_CONFIG.textSettings.title.size` | `48px` |
-| Default subtitle size | `ECOMMS_CONFIG.textSettings.subtitle.size` | `16px` |
 | Font colors (swatches) | `ECOMMS_CONFIG.fontColors` | `['#FFFFFF', '#ACEAFF']` |
 
 ---
@@ -180,10 +169,10 @@ Key values you may want to change:
 
 The primary drop-in component.
 
-| Prop | Type | Required | Description |
+| Prop / Event | Type | Required | Description |
 |---|---|---|---|
-| `isOpen` | `boolean` | ✅ | Controls whether the modal is visible |
-| `onClose` | `function` | ✅ | Called when the user clicks the close (×) button |
+| `is-open` (Prop) | `Boolean` | ✅ | Controls whether the modal is visible |
+| `@close` (Event) | `Function` | ✅ | Emitted when the user clicks the close (×) button |
 
 **Behaviour notes:**
 - Closing via × **does not** lose work — the session is auto-saved to `localStorage` under the key `ecomms_banner_work`
@@ -192,7 +181,7 @@ The primary drop-in component.
 
 ### Other available exports (for advanced composition)
 
-```js
+```javascript
 import {
   EcommsBannerModal,       // recommended — full workflow in one modal
   EcommsEditorView,        // editor only (no upload step, no modal chrome)
@@ -230,26 +219,9 @@ This means:
 npm install
 
 # Start development server
-npm start
-# → http://localhost:3000
+npm run dev
+# → http://localhost:5173
 
 # Production build
 npm run build
 ```
-
-The `ecomm-banner-button` branch contains only:
-- The `src/ecomms-banner/` feature module
-- A minimal `App.js` with a top nav "Ecomm Banner" button as a demo
-- The standard CRA project scaffold
-
----
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| Fonts not rendering on canvas | `@font-face` not declared, or font files missing from `public/assets/` | Complete Steps 2 & 3 |
-| Logo not showing | SVG files missing from `public/assets/` | Copy `KPMG_*.svg` to `public/assets/` |
-| `react-advanced-cropper` not found | Package not installed | Run `npm install react-advanced-cropper` |
-| Work not persisting after browser close | Image too large for localStorage (>5 MB) | Compress source image before uploading |
-| `Cannot read properties of undefined (reading 'enabled')` | Partial `editorState` passed without defaults | Do not pass a custom `editorState` — let the modal manage state internally |
