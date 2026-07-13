@@ -240,21 +240,30 @@ This makes the editor suitable for handling confidential marketing assets.
 
 The project can generate a completely self-contained HTML application.
 
-```
+```bash
 npm run build:client
 ```
 
-The generated file contains:
+The generated output (`client-version/`) contains:
 
-- HTML
-- CSS
-- JavaScript
-- Fonts
-- SVG assets
+- `index.html` (All UI, JS, and CSS inlined)
+- `assets/` (Fonts and graphics)
+- `models/` (AI Models)
+- `ort/` (ONNX Runtime WebAssembly files)
 
-No installation or web server is required.
+### ⚠️ Local `file://` Limitation for AI
 
-Simply open the generated `index.html` in any modern browser.
+While the main application can be opened directly by double-clicking `index.html` (using the `file:///` protocol), **the AI Generative Expand feature will be blocked by browser security rules** if opened this way. Browsers do not allow fetching local WebAssembly `.wasm` files or large `.onnx` models via the `file://` protocol.
+
+**Workaround for Offline AI Use:**
+To use the standalone client completely offline with AI features enabled, you must serve the directory via a local web server (so it runs on `http://localhost`).
+
+```bash
+cd client-version
+npx serve
+# OR
+python -m http.server 8000
+```
 
 ---
 
