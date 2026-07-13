@@ -47,7 +47,7 @@ const computeMinWindow = (config, ratio) => {
 /**
  * EditorView - Tab-based multi-platform editor orchestrator.
  */
-const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorStatesChange }) => {
+const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorStatesChange, onImageDataUrlChange }) => {
   const [activeTab, setActiveTab] = useState(selectedPlatforms[0] || '');
   const logosRef = useRef({ white: null, blue: null });
   const [logosLoaded, setLogosLoaded] = useState(0);
@@ -57,7 +57,6 @@ const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorSta
   useEffect(() => {
     Object.entries(LOGO_CONFIG.paths).forEach(([key, path]) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => {
         logosRef.current[key] = img;
         setLogosLoaded(prev => prev + 1);
@@ -262,6 +261,15 @@ const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorSta
     updateCurrentPlatform({ croppedImageUrl: croppedDataUrl });
   };
 
+  // AI Expand permanently adds new pixels to the photo - it's a source-image
+  // upgrade, not a per-platform crop, so it replaces the global imageDataUrl
+  // instead of croppedImageUrl. The stale crop override is cleared since the
+  // new base image already has the AI-expanded borders baked in.
+  const handleAiExpandSave = (resultDataUrl) => {
+    onImageDataUrlChange(resultDataUrl);
+    updateCurrentPlatform({ croppedImageUrl: null });
+  };
+
   // --- Download ---
   const buildExportCanvas = (platformKey, state, callback) => {
     const pConfig = PLATFORM_CONFIGS[platformKey];
@@ -271,7 +279,6 @@ const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorSta
     const ctx = tempCanvas.getContext('2d');
 
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => {
       // Image adjustments from motif state
       const imgAdj = {
@@ -562,6 +569,7 @@ const EditorView = ({ imageDataUrl, selectedPlatforms, editorStates, onEditorSta
         imageUrl={imageDataUrl}
         platformConfig={currentPlatformConfig}
         onSave={handleCropSave}
+        onAiExpandSave={handleAiExpandSave}
         onClose={() => setCropModalOpen(false)}
       />
     </div>

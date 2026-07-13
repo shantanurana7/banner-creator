@@ -80,6 +80,12 @@ export default function App() {
     updateState({ editorStates });
   }, [updateState]);
 
+  // AI Expand permanently adds new pixels to the source photo - it replaces
+  // the global base image, not just a per-platform crop override.
+  const handleImageDataUrlChange = useCallback((dataUrl) => {
+    updateState({ imageDataUrl: dataUrl });
+  }, [updateState]);
+
   // --- Step navigation ---
   const goToStep = useCallback((step) => {
     updateState({ step });
@@ -193,6 +199,7 @@ export default function App() {
             selectedPlatforms={appState.selectedPlatforms}
             editorStates={appState.editorStates}
             onEditorStatesChange={handleEditorStatesChange}
+            onImageDataUrlChange={handleImageDataUrlChange}
           />
         )}
       </main>

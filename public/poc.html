@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LaMa Inference PoC</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    button { margin-right: 8px; padding: 6px 12px; }
+    #status { margin: 12px 0; font-weight: bold; }
+    canvas { border: 1px solid #333; background: #eee; }
+  </style>
+</head>
+<body>
+  <h1>LaMa Browser Inference PoC</h1>
+  <p>Disposable proof of concept for the ONNX Runtime Web pipeline. Not part of the React app.</p>
+
+  <button id="btnLoad">Load Model</button>
+  <button id="btnRun" disabled>Run Dummy Inference</button>
+
+  <div id="status">Status: idle</div>
+
+  <canvas id="canvas" width="512" height="512"></canvas>
+
+  <script src="ort/ort.all.min.js"></script>
+  <script src="poc.js"></script>
+</body>
+</html>

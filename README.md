@@ -1,46 +1,378 @@
-# Image Content Factory
+# 🎨 Image Content Factory
 
-A fully revamped, modular, and client-side web application built with React to create and customize branded banners across multiple platforms (Instagram, LinkedIn, Twitter/X, and E-Comms).
+A high-performance, fully client-side React application for creating branded marketing assets from uploaded images. The application provides advanced image editing, customizable typography, branded overlays, and pixel-perfect exports for multiple social media and marketing platforms—all processed entirely within the browser.
 
-## Features
+---
 
-- **Multi-Platform Support**: Fixed high-resolution canvas outputs tailored perfectly to Instagram (1080×1080), LinkedIn (1200×627), Twitter (1600×900), and Email Communications (600×800).
-- **Advanced Image Cropping**: Upload high-resolution images and crop, pan, zoom, rotate, or flip them directly from the browser using `react-advanced-cropper`.
-- **Text Engine**: Dynamically add and position titles and subtitles with custom branding fonts (CondeSans-Bold and UniversLTStd).
-- **Branded Window Motif**: An adjustable gradient "window" cutout overlay that supports a 7:10 or 10:7 aspect ratio. Clean, borderless design allows resizing directly from all corners.
-- **Motif Image Adjustments**: Fine-tune the background image Contrast (50%-200%) and Saturation (0%-200%) directly from the Motif panel.
-- **Advanced Gradient Blending**: Control the opacity (0.0 - 1.0) and choose from 8 different blend modes (Smooth, Darken, Multiply, Linear, Overlay, Color, Lighten, Saturation) for the window motif overlay to perfectly match the brand photo.
-- **Dynamic Swoosh Effect**: Simulates a brush stroke trailing from the window cutout. Composed of configurable color bands parsed into a seamless, per-pixel interpolated smooth gradient with a natural ease-out fade.
-- **Only Image Mode**: Instantly strip away all text, logos, and UI elements to focus purely on the core image and window motif layout.
-- **Draft Stamping & Grids**: Quickly mark assets with a "Draft Version" stamp and use customizable compositional grids.
-- **Standalone Client Build**: Export the entire editor—HTML, CSS, JS, and all binary font/SVG assets—into a single standalone `index.html` file that runs in any browser without needing an internet connection or web server.
+## ✨ Highlights
 
-## Installation & Setup
+- 🚀 100% Client-Side Processing — Images never leave the user's device.
+- 🤖 Local AI Generative Expansion — Outpaint image backgrounds directly in the browser.
+- 🎯 Platform-specific templates with fixed export dimensions.
+- ✂️ Professional image cropping, zooming, rotating and flipping.
+- 🖼️ HTML5 Canvas rendering engine for high-quality exports.
+- 🎨 Custom typography with branded fonts.
+- 🌈 Adjustable gradient window motif with multiple blend modes.
+- 🖌️ Procedural swoosh effect with smooth gradient interpolation.
+- 📐 Composition grids and draft watermark support.
+- 📦 Export as a standalone offline HTML application.
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+---
 
-2. **Start the development server**
-   ```bash
-   npm start
-   ```
-   Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+# Demo Workflow
 
-3. **Build the production version**
-   ```bash
-   npm run build
-   ```
+```
+Upload Image
+      │
+      ▼
+Crop & Position
+      │
+      ▼
+Customize Layout
+      │
+      ├── Titles
+      ├── Subtitles
+      ├── Window Motif
+      ├── Gradient
+      ├── Swoosh
+      ├── Contrast
+      ├── Saturation
+      ▼
+Canvas Rendering
+      │
+      ▼
+Download Final Asset
+```
 
-4. **Generate Standalone Client File**
-   ```bash
-   npm run build:client
-   ```
-   This will run the production build and then execute a custom Node script to package the entirety of the application into one single file located at `client-version/index.html`. You can distribute this single file safely!
+---
 
-## Technologies
+# Features
 
-- React 18, Tailwind CSS (Dark Mode Glassmorphism UI)
-- `react-advanced-cropper` for image manipulations
-- Native HTML5 Canvas API for complex layered image rendering
+## 📁 Image Upload
+
+- Drag & Drop or file upload
+- Supports high-resolution source images
+- Client-side image loading
+- No server uploads
+
+---
+
+## ✂️ Advanced Cropper
+
+Powered by **react-advanced-cropper**.
+
+Features include:
+
+- Crop
+- Pan
+- Zoom
+- Rotate
+- Flip Horizontal
+- Flip Vertical
+
+All transformations are performed before rendering onto the final canvas.
+
+---
+
+## 🤖 AI Generative Expand
+
+Outpaint and expand image backgrounds locally without any cloud API calls.
+
+Features:
+
+- **100% Offline AI**: Uses ONNX Runtime Web to run the LaMa model directly in your browser.
+- **Privacy First**: Your image never leaves your device.
+- **Hardware Accelerated**: Automatically utilizes WebGPU for fast generation, falling back to WASM seamlessly if needed.
+- **Visual Cropping**: Drag the cropper box out of bounds to automatically expand the missing edges.
+- **High-Res Compositing**: The AI only generates the missing background. The original subject is stamped back perfectly, preserving 100% of your high-resolution details.
+
+---
+
+## 🖼️ Multi-Platform Templates
+
+Generate perfectly sized assets for:
+
+| Platform | Resolution |
+|-----------|-----------:|
+| Instagram | 1080 × 1080 |
+| LinkedIn | 1200 × 627 |
+| Twitter / X | 1600 × 900 |
+| Email Communications | 600 × 800 |
+
+Each platform has its own optimized layout configuration.
+
+---
+
+## ✍️ Typography Engine
+
+Create branded marketing creatives using custom fonts.
+
+Features:
+
+- Custom corporate fonts
+- Editable Titles
+- Editable Subtitles
+- Adjustable font size
+- Precise positioning
+- Live canvas preview
+
+---
+
+## 🪟 Window Motif
+
+Create branded layouts using an adjustable gradient window cutout.
+
+Supports:
+
+- 7:10 aspect ratio
+- 10:7 aspect ratio
+- Borderless resizing
+- Corner drag handles
+- Fully adjustable dimensions
+
+---
+
+## 🎨 Image Adjustments
+
+Fine tune the background image without leaving the browser.
+
+Supported controls:
+
+- Contrast (50–200%)
+- Saturation (0–200%)
+
+Changes are rendered directly onto the HTML5 Canvas.
+
+---
+
+## 🌈 Gradient Engine
+
+Blend the motif naturally into the background image.
+
+Available blend modes:
+
+- Smooth
+- Darken
+- Multiply
+- Linear
+- Overlay
+- Color
+- Lighten
+- Saturation
+
+Additional controls:
+
+- Opacity (0–100%)
+
+---
+
+## 🖌️ Dynamic Swoosh Effect
+
+Generate a procedural brush-stroke effect extending from the motif.
+
+Features:
+
+- Multi-color bands
+- Smooth interpolation
+- Ease-out fade
+- Pixel-perfect rendering
+- Fully configurable colors
+
+Unlike static PNG assets, the swoosh is generated dynamically for each render.
+
+---
+
+## 📐 Composition Tools
+
+Additional design helpers include:
+
+- Grid overlays
+- Draft watermark
+- Only Image Mode
+- Clean export mode
+
+---
+
+## 🖼️ Canvas Rendering Engine
+
+The application uses the native HTML5 Canvas API to generate the final artwork.
+
+Rendering pipeline:
+
+```
+Background Image
+        ↓
+Image Filters
+        ↓
+Window Motif
+        ↓
+Gradient Overlay
+        ↓
+Swoosh Effect
+        ↓
+Titles
+        ↓
+Subtitles
+        ↓
+Brand Assets
+        ↓
+Final Export
+```
+
+---
+
+# Privacy
+
+All image processing happens **entirely inside the browser**.
+
+No uploaded images are:
+
+- stored
+- transmitted
+- uploaded
+- analyzed by a server
+
+This makes the editor suitable for handling confidential marketing assets.
+
+---
+
+# Standalone Build
+
+The project can generate a completely self-contained HTML application.
+
+```
+npm run build:client
+```
+
+The generated file contains:
+
+- HTML
+- CSS
+- JavaScript
+- Fonts
+- SVG assets
+
+No installation or web server is required.
+
+Simply open the generated `index.html` in any modern browser.
+
+---
+
+# Installation
+
+Clone the repository.
+
+```bash
+git clone <repository-url>
+```
+
+Install dependencies.
+
+```bash
+npm install
+```
+
+Start the development server.
+
+```bash
+npm start
+```
+
+Open:
+
+```
+http://localhost:3000
+```
+
+---
+
+# Production Build
+
+```bash
+npm run build
+```
+
+---
+
+# Generate Offline Client
+
+```bash
+npm run build:client
+```
+
+Output:
+
+```
+client-version/
+    index.html
+```
+
+---
+
+# Technology Stack
+
+## Frontend
+
+- React 18
+- Tailwind CSS
+- HTML5 Canvas API
+
+## Image Processing
+
+- react-advanced-cropper
+
+## AI Inference
+
+- ONNX Runtime Web (`onnxruntime-web`)
+- WebGPU / WASM execution providers
+- LaMa (Large Mask Inpainting) FP32 Model
+- Web Workers for non-blocking UI
+
+## Rendering
+
+- Canvas 2D API
+- Native ImageData processing
+- Custom gradient generation
+
+## Build
+
+- Create React App
+- Custom Node.js packaging script
+
+---
+
+# Why This Project?
+
+Unlike traditional image editors that rely on backend processing, Image Content Factory performs every operation locally inside the browser.
+
+Benefits include:
+
+- Better privacy
+- Faster rendering
+- No server infrastructure
+- Offline compatibility
+- Pixel-perfect exports
+- Easy deployment
+
+---
+
+# Future Improvements
+
+Potential enhancements include:
+
+- Undo / Redo history
+- Layer management
+- Keyboard shortcuts
+- Smart alignment guides
+- Template import/export
+- Batch asset generation
+- Brand profile presets
+- Auto-save
+- Additional social media templates
+- SVG export support
+
+---
+
+# License
+
+Internal project. All rights reserved.

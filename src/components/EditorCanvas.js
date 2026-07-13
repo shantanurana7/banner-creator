@@ -106,7 +106,6 @@ const EditorCanvas = ({
   useEffect(() => {
     if (!imageDataUrl) return;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => {
       imageRef.current = img;
       // Force draw immediately upon image load to prevent stale state on tab switch

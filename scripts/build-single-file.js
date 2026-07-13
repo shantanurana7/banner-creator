@@ -40,31 +40,37 @@ if (allJsContent.length > 0) {
   html = html.replace('</body>', `${inlineScripts}</body>`);
 }
 
-// 4. Base64 encode and inline fonts
-const fontNames = ['CondeSans-Bold.otf', 'UniversLTStd.otf', 'UniversLTStd-Bold.otf'];
-fontNames.forEach(font => {
-  const fontPath = path.join(buildDir, 'assets', font);
-  if (fs.existsSync(fontPath)) {
-    const base64 = fs.readFileSync(fontPath).toString('base64');
-    const dataUri = `data:font/opentype;base64,${base64}`;
-    html = html.split(`"/assets/${font}"`).join(`"${dataUri}"`);
-    html = html.split(`'/assets/${font}'`).join(`'${dataUri}'`);
-    html = html.split(`"./assets/${font}"`).join(`"${dataUri}"`);
-    html = html.split(`'./assets/${font}'`).join(`'${dataUri}'`);
-  }
+// 4. Copy assets folder
+const sourceAssets = path.join(buildDir, 'assets');
+const targetAssets = path.join(outputDir, 'assets');
+
+if (!fs.existsSync(outputDir)) {
+  fs.mkdirSync(outputDir, { recursive: true });
+}
+
+if (fs.existsSync(sourceAssets)) {
+  fs.cpSync(sourceAssets, targetAssets, { recursive: true });
+}
+
+// 5. Convert SVG logos to Base64 to prevent canvas tainting
+const svgs = fs.readdirSync(sourceAssets).filter(f => f.endsWith('.svg'));
+svgs.forEach(svg => {
+  const content = fs.readFileSync(path.join(sourceAssets, svg), 'utf8');
+  const base64 = Buffer.from(content).toString('base64');
+  const dataUri = `data:image/svg+xml;base64,${base64}`;
+  html = html.split(`"/assets/${svg}"`).join(`"${dataUri}"`);
+  html = html.split(`'/assets/${svg}'`).join(`'${dataUri}'`);
 });
 
-// 5. Base64 encode and inline logo SVG
-const svgPath = path.join(buildDir, 'assets', 'KPMG_blue_logo.svg');
-if (fs.existsSync(svgPath)) {
-  const svgContent = fs.readFileSync(svgPath, 'utf8');
-  const base64 = Buffer.from(svgContent).toString('base64');
-  const dataUri = `data:image/svg+xml;base64,${base64}`;
-  html = html.split(`"/assets/KPMG_blue_logo.svg"`).join(`"${dataUri}"`);
-  html = html.split(`'/assets/KPMG_blue_logo.svg'`).join(`'${dataUri}'`);
-  html = html.split(`"./assets/KPMG_blue_logo.svg"`).join(`"${dataUri}"`);
-  html = html.split(`'./assets/KPMG_blue_logo.svg'`).join(`'${dataUri}'`);
-}
+// 6. Convert fonts to Base64
+const fonts = fs.readdirSync(sourceAssets).filter(f => f.endsWith('.otf') || f.endsWith('.ttf'));
+fonts.forEach(font => {
+  const content = fs.readFileSync(path.join(sourceAssets, font));
+  const base64 = Buffer.from(content).toString('base64');
+  const dataUri = `data:font/opentype;base64,${base64}`;
+  html = html.split(`"/assets/${font}"`).join(`"${dataUri}"`);
+  html = html.split(`'/assets/${font}'`).join(`'${dataUri}'`);
+});
 
 // 6. Write to client-version folder
 if (!fs.existsSync(outputDir)) {
