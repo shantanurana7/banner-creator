@@ -52,6 +52,20 @@ if (fs.existsSync(sourceAssets)) {
   fs.cpSync(sourceAssets, targetAssets, { recursive: true });
 }
 
+// 4.5. Copy AI models and runtime
+const sourceModels = path.join(buildDir, 'models');
+const targetModels = path.join(outputDir, 'models');
+if (fs.existsSync(sourceModels)) {
+  fs.cpSync(sourceModels, targetModels, { recursive: true });
+}
+
+const sourceOrt = path.join(buildDir, 'ort');
+const targetOrt = path.join(outputDir, 'ort');
+if (fs.existsSync(sourceOrt)) {
+  fs.cpSync(sourceOrt, targetOrt, { recursive: true });
+}
+
+
 // 5. Convert SVG logos to Base64 to prevent canvas tainting
 const svgs = fs.readdirSync(sourceAssets).filter(f => f.endsWith('.svg'));
 svgs.forEach(svg => {
