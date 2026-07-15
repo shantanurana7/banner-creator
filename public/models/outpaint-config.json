@@ -1,8 +1,0 @@
-{
-  "modelFile": "lama_fp32.onnx",
-  "inputImage": "image",
-  "inputMask": "mask",
-  "outputImage": "output",
-  "maxInferenceResolution": 512,
-  "preferredProvider": "webgpu"
-}

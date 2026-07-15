@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# AI Models
+public/models/*.onnx
+public/models/outpaint-config.json
+!public/models/README.md
